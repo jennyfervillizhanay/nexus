@@ -4,7 +4,7 @@
 
 **Integración, automatización y sincronización de datos**
 
-![CI](https://github.com/jennyfervillizhanay/nexus/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/jennyfervillizhanay/nexus/actions/workflows/ci.yml/badge.svg?branch=main&event=push)
 ![Version](https://img.shields.io/badge/version-1.0.0-08765A)
 ![Frontend](https://img.shields.io/badge/React-19-149ECA)
 ![Backend](https://img.shields.io/badge/NestJS-11-E0234E)
