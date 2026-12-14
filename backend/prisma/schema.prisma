@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+model Workspace {
+  id String @id @default(uuid())
+  name String
+}
+model User {
+  id String @id @default(uuid())
+  workspaceId String
+  email String @unique
+  name String
+  password String
+  role String @default("Administrador")
+  preferences Json @default("{}")
+}
+model Session {
+  id String @id
+  userId String
+  csrf String
+  expiresAt DateTime
+}
+model Workflow {
+  id String @id @default(uuid())
+  workspaceId String
+  name String
+  description String
+  status String @default("borrador")
+  graph Json
+  activeVersion Int @default(0)
+  schedule Json @default("{}")
+  cursor String?
+  owner String
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+model Version {
+  id String @id @default(uuid())
+  workflowId String
+  number Int
+  graph Json
+  author String
+  description String
+  createdAt DateTime @default(now())
+  @@unique([workflowId, number])
+}
+model Execution {
+  id String @id @default(uuid())
+  workspaceId String
+  workflowId String
+  name String
+  version Int
+  graph Json
+  trigger String
+  status String @default("pendiente")
+  processed Int @default(0)
+  inserted Int @default(0)
+  updated Int @default(0)
+  rejected Int @default(0)
+  errors Json @default("[]")
+  result Json @default("[]")
+  startedAt DateTime?
+  finishedAt DateTime?
+  createdAt DateTime @default(now())
+  cancelRequested Boolean @default(false)
+  actor String
+  jobKey String? @unique
+  @@index([workspaceId, createdAt])
+}
+model NodeLog {
+  id String @id @default(uuid())
+  executionId String
+  nodeId String
+  name String
+  status String
+  count Int
+  duration Int
+  attempt Int @default(1)
+  message String
+  createdAt DateTime @default(now())
+  @@index([executionId])
+}
+model Connection {
+  id String @id @default(uuid())
+  workspaceId String
+  name String
+  kind String
+  config String
+  status String @default("sin verificar")
+  checkedAt DateTime?
+}
+model SourceFile {
+  content Bytes?
+  id String @id @default(uuid())
+  workspaceId String
+  name String
+  columns Json
+  rows Json
+  createdAt DateTime @default(now())
+}
+model DataRecord {
+  id String @id @default(uuid())
+  workspaceId String
+  table String
+  key String
+  data Json
+  updatedAt DateTime @updatedAt
+  @@unique([workspaceId, table, key])
+}
+model Receipt {
+  id String @id
+  executionId String
+  result Json
+}
+model Notification {
+  id String @id @default(uuid())
+  workspaceId String
+  message String
+  read Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+model Audit {
+  id String @id @default(uuid())
+  workspaceId String
+  actor String
+  action String
+  target String
+  createdAt DateTime @default(now())
+}

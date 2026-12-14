@@ -1,0 +1,36 @@
+name: Nexus · Validación local reproducible
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: nexus
+          POSTGRES_USER: nexus
+          POSTGRES_PASSWORD: ci-temporary
+        ports: ['5465:5432']
+        options: --health-cmd "pg_isready -U nexus -d nexus" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6395:6379']
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-fund
+      - name: Configuración temporal de CI
+        run: |
+          printf '%s\n' 'DATABASE_URL=postgresql://nexus:ci-temporary@127.0.0.1:5465/nexus?schema=public' 'REDIS_URL=redis://127.0.0.1:6395' > .env
+      - run: npm run generate
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm audit --audit-level=low

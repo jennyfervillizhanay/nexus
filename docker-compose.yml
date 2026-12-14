@@ -1,0 +1,98 @@
+name: nexus
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: nexus
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecuta npm run setup}
+    ports: ['127.0.0.1:5465:5432']
+    volumes: [nexus-db:/var/lib/postgresql/data]
+    mem_limit: 256m
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U nexus -d nexus']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    command:
+      [
+        'redis-server',
+        '--appendonly',
+        'yes',
+        '--maxmemory',
+        '96mb',
+        '--maxmemory-policy',
+        'noeviction',
+      ]
+    ports: ['127.0.0.1:6395:6379']
+    volumes: [nexus-redis:/data]
+    mem_limit: 128m
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    profiles: [full]
+    build: .
+    image: nexus-local:1
+    user: '${LOCAL_UID:-501}:${LOCAL_GID:-20}'
+    command: ['node', 'dist/backend/src/main.js']
+    environment: &app-env
+      DATABASE_URL: postgresql://nexus:${POSTGRES_PASSWORD}@db:5432/nexus?schema=public
+      REDIS_URL: redis://redis:6379
+      QUEUE_NAME: nexus-jobs
+      WEB_ORIGIN: http://127.0.0.1:5195
+      BIND_HOST: 0.0.0.0
+      PORT: 8095
+      LOCAL_DIR: /app/.local
+    ports: ['127.0.0.1:8095:8095']
+    volumes: ['./.local:/app/.local:ro']
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    mem_limit: 256m
+    healthcheck:
+      test: ['CMD', 'node', 'scripts/health.mjs']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  worker:
+    profiles: [full]
+    image: nexus-local:1
+    build: .
+    user: '${LOCAL_UID:-501}:${LOCAL_GID:-20}'
+    command: ['node', 'dist/worker/src/main.js']
+    environment: *app-env
+    depends_on:
+      api: { condition: service_healthy }
+    mem_limit: 256m
+    healthcheck:
+      test: ['CMD', 'node', 'scripts/health.mjs', 'worker']
+      start_period: 15s
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  frontend:
+    profiles: [full]
+    image: nexus-local:1
+    build: .
+    command: ['node', 'scripts/web.mjs']
+    environment:
+      API_TARGET: http://api:8095
+      WEB_PORT: 5195
+      BIND_HOST: 0.0.0.0
+    ports: ['127.0.0.1:5195:5195']
+    depends_on:
+      api: { condition: service_healthy }
+    mem_limit: 128m
+    healthcheck:
+      test: ['CMD', 'node', 'scripts/health.mjs', 'http://127.0.0.1:5195']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  nexus-db:
+  nexus-redis:

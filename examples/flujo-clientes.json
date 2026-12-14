@@ -1,0 +1,314 @@
+{
+  "nodes": [
+    {
+      "id": "start",
+      "type": "step",
+      "position": {
+        "x": 330,
+        "y": 20
+      },
+      "data": {
+        "kind": "file",
+        "label": "Excel · Clientes",
+        "config": {
+          "sourceId": "demo-clientes",
+          "table": "clientes",
+          "key": "nif",
+          "mapping": {},
+          "required": [
+            "nif",
+            "nombre",
+            "email"
+          ],
+          "field": "nif",
+          "operator": "exists",
+          "value": "",
+          "transforms": [],
+          "delayMs": 100,
+          "retries": 0,
+          "message": "Proceso finalizado"
+        }
+      }
+    },
+    {
+      "id": "validate",
+      "type": "step",
+      "position": {
+        "x": 330,
+        "y": 135
+      },
+      "data": {
+        "kind": "validate",
+        "label": "Validación de datos",
+        "config": {
+          "table": "clientes",
+          "key": "nif",
+          "mapping": {},
+          "required": [
+            "NIF",
+            "Nombre",
+            "Email"
+          ],
+          "field": "nif",
+          "operator": "exists",
+          "value": "",
+          "transforms": [
+            {
+              "field": "Email",
+              "op": "lower"
+            },
+            {
+              "field": "Nombre",
+              "op": "trim"
+            }
+          ],
+          "delayMs": 100,
+          "retries": 0,
+          "message": "Proceso finalizado"
+        }
+      }
+    },
+    {
+      "id": "exists",
+      "type": "step",
+      "position": {
+        "x": 330,
+        "y": 250
+      },
+      "data": {
+        "kind": "condition",
+        "label": "¿El cliente ya existe?",
+        "config": {
+          "table": "clientes",
+          "key": "nif",
+          "mapping": {},
+          "required": [
+            "nif",
+            "nombre",
+            "email"
+          ],
+          "field": "NIF",
+          "operator": "exists",
+          "value": "",
+          "transforms": [],
+          "delayMs": 100,
+          "retries": 0,
+          "message": "Proceso finalizado"
+        }
+      }
+    },
+    {
+      "id": "update",
+      "type": "step",
+      "position": {
+        "x": 80,
+        "y": 405
+      },
+      "data": {
+        "kind": "update",
+        "label": "Actualizar registro",
+        "config": {
+          "table": "clientes",
+          "key": "nif",
+          "mapping": {
+            "NIF": "nif",
+            "Nombre": "nombre",
+            "Apellidos": "apellidos",
+            "Email": "email",
+            "Telefono": "telefono",
+            "Fecha_Alta": "fecha_alta"
+          },
+          "required": [
+            "nif",
+            "nombre",
+            "email"
+          ],
+          "field": "nif",
+          "operator": "exists",
+          "value": "",
+          "transforms": [],
+          "delayMs": 100,
+          "retries": 0,
+          "message": "Proceso finalizado"
+        }
+      }
+    },
+    {
+      "id": "insert",
+      "type": "step",
+      "position": {
+        "x": 580,
+        "y": 405
+      },
+      "data": {
+        "kind": "insert",
+        "label": "Crear registro",
+        "config": {
+          "table": "clientes",
+          "key": "nif",
+          "mapping": {
+            "NIF": "nif",
+            "Nombre": "nombre",
+            "Apellidos": "apellidos",
+            "Email": "email",
+            "Telefono": "telefono",
+            "Fecha_Alta": "fecha_alta"
+          },
+          "required": [
+            "nif",
+            "nombre",
+            "email"
+          ],
+          "field": "nif",
+          "operator": "exists",
+          "value": "",
+          "transforms": [],
+          "delayMs": 100,
+          "retries": 0,
+          "message": "Proceso finalizado"
+        }
+      }
+    },
+    {
+      "id": "notify-update",
+      "type": "step",
+      "position": {
+        "x": 80,
+        "y": 520
+      },
+      "data": {
+        "kind": "notify",
+        "label": "Notificación interna",
+        "config": {
+          "table": "clientes",
+          "key": "nif",
+          "mapping": {},
+          "required": [
+            "nif",
+            "nombre",
+            "email"
+          ],
+          "field": "nif",
+          "operator": "exists",
+          "value": "",
+          "transforms": [],
+          "delayMs": 100,
+          "retries": 0,
+          "message": "Clientes existentes actualizados"
+        }
+      }
+    },
+    {
+      "id": "notify-insert",
+      "type": "step",
+      "position": {
+        "x": 580,
+        "y": 520
+      },
+      "data": {
+        "kind": "notify",
+        "label": "Notificación interna",
+        "config": {
+          "table": "clientes",
+          "key": "nif",
+          "mapping": {},
+          "required": [
+            "nif",
+            "nombre",
+            "email"
+          ],
+          "field": "nif",
+          "operator": "exists",
+          "value": "",
+          "transforms": [],
+          "delayMs": 100,
+          "retries": 0,
+          "message": "Nuevos clientes incorporados"
+        }
+      }
+    },
+    {
+      "id": "end",
+      "type": "step",
+      "position": {
+        "x": 330,
+        "y": 655
+      },
+      "data": {
+        "kind": "end",
+        "label": "Fin del flujo",
+        "config": {
+          "table": "clientes",
+          "key": "nif",
+          "mapping": {},
+          "required": [
+            "nif",
+            "nombre",
+            "email"
+          ],
+          "field": "nif",
+          "operator": "exists",
+          "value": "",
+          "transforms": [],
+          "delayMs": 100,
+          "retries": 0,
+          "message": "Proceso finalizado"
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "start-validate",
+      "source": "start",
+      "target": "validate",
+      "type": "smoothstep"
+    },
+    {
+      "id": "validate-exists",
+      "source": "validate",
+      "target": "exists",
+      "type": "smoothstep"
+    },
+    {
+      "id": "exists-update",
+      "source": "exists",
+      "target": "update",
+      "type": "smoothstep",
+      "sourceHandle": "yes",
+      "label": "Sí (Existe)"
+    },
+    {
+      "id": "exists-insert",
+      "source": "exists",
+      "target": "insert",
+      "type": "smoothstep",
+      "sourceHandle": "no",
+      "label": "No (Nuevo)"
+    },
+    {
+      "id": "update-notify-update",
+      "source": "update",
+      "target": "notify-update",
+      "type": "smoothstep"
+    },
+    {
+      "id": "insert-notify-insert",
+      "source": "insert",
+      "target": "notify-insert",
+      "type": "smoothstep"
+    },
+    {
+      "id": "notify-update-end",
+      "source": "notify-update",
+      "target": "end",
+      "type": "smoothstep"
+    },
+    {
+      "id": "notify-insert-end",
+      "source": "notify-insert",
+      "target": "end",
+      "type": "smoothstep"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 210" role="img" aria-label="Nexus">
+<defs>
+  <linearGradient id="front" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#159447"/>
+    <stop offset="55%" stop-color="#20B94F"/>
+    <stop offset="100%" stop-color="#087B35"/>
+  </linearGradient>
+  <linearGradient id="back" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#07532F"/>
+    <stop offset="100%" stop-color="#71DB76"/>
+  </linearGradient>
+  <linearGradient id="fold" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#06492B"/>
+    <stop offset="100%" stop-color="#05291F"/>
+  </linearGradient>
+</defs>
+<g>
+<rect x="12" y="12" width="72" height="186"
+      rx="36" fill="url(#back)"/>
+<rect x="126" y="12" width="72" height="186"
+      rx="36" fill="url(#back)"/>
+<path d="M25 92 Q49 67 78 91 L183 165
+         Q199 181 178 195 Q153 210 130 193
+         L25 119 Z"
+      fill="url(#fold)"/>
+<path d="M12 48 C12 16 48 0 74 24
+         L198 130 C198 170 160 185 132 159
+         L58 94 C35 74 12 95 12 119 Z"
+      fill="url(#front)"/>
+</g><text x="232" y="164" font-family="Inter,Arial,sans-serif" font-size="158" font-weight="750" letter-spacing="-6" fill="#08263E">Nexus</text></svg>

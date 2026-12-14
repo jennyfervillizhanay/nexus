@@ -1,0 +1,9 @@
+* text=auto
+*.csv text eol=lf
+*.sql -text whitespace=-blank-at-eof
+*.png binary
+*.jpg binary
+*.webp binary
+*.xlsx binary
+*.pdf binary
+*.zip binary

@@ -1,0 +1,3029 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Nexus API local",
+    "version": "1.0.0",
+    "description": "Sesiones HttpOnly, CSRF, permisos e aislamiento por espacio. Listados limitados a 500 ejecuciones y exportaciones a 5000 filas."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "nexus_session"
+      }
+    }
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "health",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "login",
+        "security": [],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "me",
+        "summary": "me",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "logout",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profile": {
+      "patch": {
+        "operationId": "profile",
+        "summary": "profile",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "currentPassword": {
+                    "type": "string"
+                  },
+                  "newPassword": {
+                    "type": "string",
+                    "minLength": 14
+                  },
+                  "preferences": {
+                    "type": "object",
+                    "properties": {
+                      "theme": {
+                        "enum": [
+                          "light",
+                          "dark",
+                          "system"
+                        ]
+                      },
+                      "timezone": {
+                        "const": "Europe/Madrid"
+                      },
+                      "notifications": {
+                        "type": "boolean"
+                      },
+                      "compact": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/overview": {
+      "get": {
+        "operationId": "overview",
+        "summary": "overview",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/workflows": {
+      "get": {
+        "operationId": "workflows",
+        "summary": "workflows",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      },
+      "post": {
+        "operationId": "create",
+        "summary": "create",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "duplicateId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}": {
+      "get": {
+        "operationId": "getWorkflow",
+        "summary": "getWorkflow",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "save",
+        "summary": "save",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "graph": {
+                    "type": "object",
+                    "properties": {
+                      "nodes": {
+                        "minItems": 1,
+                        "maxItems": 80,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "type": {
+                              "default": "step",
+                              "type": "string",
+                              "const": "step"
+                            },
+                            "position": {
+                              "type": "object",
+                              "properties": {
+                                "x": {
+                                  "type": "number"
+                                },
+                                "y": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "x",
+                                "y"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "data": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "manual",
+                                    "schedule",
+                                    "file",
+                                    "csv",
+                                    "excel",
+                                    "read",
+                                    "validate",
+                                    "transform",
+                                    "condition",
+                                    "filter",
+                                    "parallel",
+                                    "join",
+                                    "delay",
+                                    "insert",
+                                    "update",
+                                    "upsert",
+                                    "export",
+                                    "notify",
+                                    "log",
+                                    "end"
+                                  ]
+                                },
+                                "config": {
+                                  "type": "object",
+                                  "properties": {
+                                    "sourceId": {
+                                      "type": "string",
+                                      "maxLength": 100
+                                    },
+                                    "table": {
+                                      "default": "clientes",
+                                      "type": "string",
+                                      "enum": [
+                                        "clientes",
+                                        "inventario"
+                                      ]
+                                    },
+                                    "key": {
+                                      "default": "nif",
+                                      "type": "string",
+                                      "maxLength": 80
+                                    },
+                                    "mapping": {
+                                      "default": {},
+                                      "type": "object",
+                                      "propertyNames": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                      },
+                                      "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                      }
+                                    },
+                                    "required": {
+                                      "default": [
+                                        "nif",
+                                        "nombre",
+                                        "email"
+                                      ],
+                                      "maxItems": 30,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                      }
+                                    },
+                                    "field": {
+                                      "default": "nif",
+                                      "type": "string",
+                                      "maxLength": 80
+                                    },
+                                    "operator": {
+                                      "default": "exists",
+                                      "type": "string",
+                                      "enum": [
+                                        "exists",
+                                        "equals",
+                                        "contains",
+                                        "gt"
+                                      ]
+                                    },
+                                    "value": {
+                                      "default": "",
+                                      "type": "string",
+                                      "maxLength": 200
+                                    },
+                                    "transforms": {
+                                      "default": [],
+                                      "maxItems": 30,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "field": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                          },
+                                          "op": {
+                                            "type": "string",
+                                            "enum": [
+                                              "trim",
+                                              "lower",
+                                              "upper",
+                                              "number",
+                                              "date",
+                                              "default"
+                                            ]
+                                          },
+                                          "value": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                          }
+                                        },
+                                        "required": [
+                                          "field",
+                                          "op"
+                                        ],
+                                        "additionalProperties": false
+                                      }
+                                    },
+                                    "delayMs": {
+                                      "default": 100,
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 5000
+                                    },
+                                    "retries": {
+                                      "default": 0,
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 3
+                                    },
+                                    "message": {
+                                      "default": "Proceso finalizado",
+                                      "type": "string",
+                                      "maxLength": 300
+                                    },
+                                    "incrementalField": {
+                                      "type": "string",
+                                      "maxLength": 80
+                                    }
+                                  },
+                                  "required": [
+                                    "table",
+                                    "key",
+                                    "mapping",
+                                    "required",
+                                    "field",
+                                    "operator",
+                                    "value",
+                                    "transforms",
+                                    "delayMs",
+                                    "retries",
+                                    "message"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "kind",
+                                "config"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "type",
+                            "position",
+                            "data"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "edges": {
+                        "maxItems": 160,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "source": {
+                              "type": "string"
+                            },
+                            "target": {
+                              "type": "string"
+                            },
+                            "sourceHandle": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 50
+                            },
+                            "type": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "source",
+                            "target"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "nodes",
+                      "edges"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "borrador",
+                      "activa",
+                      "pausada",
+                      "archivada"
+                    ]
+                  },
+                  "updatedAt": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/validate": {
+      "post": {
+        "operationId": "validate",
+        "summary": "validate",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "nodes": {
+                    "minItems": 1,
+                    "maxItems": 80,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "type": {
+                          "default": "step",
+                          "type": "string",
+                          "const": "step"
+                        },
+                        "position": {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "manual",
+                                "schedule",
+                                "file",
+                                "csv",
+                                "excel",
+                                "read",
+                                "validate",
+                                "transform",
+                                "condition",
+                                "filter",
+                                "parallel",
+                                "join",
+                                "delay",
+                                "insert",
+                                "update",
+                                "upsert",
+                                "export",
+                                "notify",
+                                "log",
+                                "end"
+                              ]
+                            },
+                            "config": {
+                              "type": "object",
+                              "properties": {
+                                "sourceId": {
+                                  "type": "string",
+                                  "maxLength": 100
+                                },
+                                "table": {
+                                  "default": "clientes",
+                                  "type": "string",
+                                  "enum": [
+                                    "clientes",
+                                    "inventario"
+                                  ]
+                                },
+                                "key": {
+                                  "default": "nif",
+                                  "type": "string",
+                                  "maxLength": 80
+                                },
+                                "mapping": {
+                                  "default": {},
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string",
+                                    "maxLength": 80
+                                  },
+                                  "additionalProperties": {
+                                    "type": "string",
+                                    "maxLength": 80
+                                  }
+                                },
+                                "required": {
+                                  "default": [
+                                    "nif",
+                                    "nombre",
+                                    "email"
+                                  ],
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 80
+                                  }
+                                },
+                                "field": {
+                                  "default": "nif",
+                                  "type": "string",
+                                  "maxLength": 80
+                                },
+                                "operator": {
+                                  "default": "exists",
+                                  "type": "string",
+                                  "enum": [
+                                    "exists",
+                                    "equals",
+                                    "contains",
+                                    "gt"
+                                  ]
+                                },
+                                "value": {
+                                  "default": "",
+                                  "type": "string",
+                                  "maxLength": 200
+                                },
+                                "transforms": {
+                                  "default": [],
+                                  "maxItems": 30,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "field": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                      },
+                                      "op": {
+                                        "type": "string",
+                                        "enum": [
+                                          "trim",
+                                          "lower",
+                                          "upper",
+                                          "number",
+                                          "date",
+                                          "default"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "field",
+                                      "op"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "delayMs": {
+                                  "default": 100,
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 5000
+                                },
+                                "retries": {
+                                  "default": 0,
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 3
+                                },
+                                "message": {
+                                  "default": "Proceso finalizado",
+                                  "type": "string",
+                                  "maxLength": 300
+                                },
+                                "incrementalField": {
+                                  "type": "string",
+                                  "maxLength": 80
+                                }
+                              },
+                              "required": [
+                                "table",
+                                "key",
+                                "mapping",
+                                "required",
+                                "field",
+                                "operator",
+                                "value",
+                                "transforms",
+                                "delayMs",
+                                "retries",
+                                "message"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "kind",
+                            "config"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "position",
+                        "data"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "edges": {
+                    "maxItems": 160,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "source": {
+                          "type": "string"
+                        },
+                        "target": {
+                          "type": "string"
+                        },
+                        "sourceHandle": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "maxLength": 50
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "source",
+                        "target"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "nodes",
+                  "edges"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/publish": {
+      "post": {
+        "operationId": "publish",
+        "summary": "publish",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "description"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/versions": {
+      "get": {
+        "operationId": "versions",
+        "summary": "versions",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/restore/{number}": {
+      "post": {
+        "operationId": "restore",
+        "summary": "restore",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/run": {
+      "post": {
+        "operationId": "run",
+        "summary": "run",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "draft": {
+                    "type": "boolean"
+                  },
+                  "idempotencyKey": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "draft",
+                  "idempotencyKey"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workflows/{id}/schedule": {
+      "post": {
+        "operationId": "schedule",
+        "summary": "schedule",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "paused",
+                      "interval",
+                      "daily",
+                      "weekly"
+                    ]
+                  },
+                  "minutes": {
+                    "type": "number"
+                  },
+                  "hour": {
+                    "type": "number"
+                  },
+                  "minute": {
+                    "type": "number"
+                  },
+                  "day": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "mode"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/schedules": {
+      "get": {
+        "operationId": "schedules",
+        "summary": "schedules",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/executions": {
+      "get": {
+        "operationId": "executions",
+        "summary": "executions",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/executions/{id}": {
+      "get": {
+        "operationId": "execution",
+        "summary": "execution",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/executions/{id}/cancel": {
+      "post": {
+        "operationId": "cancel",
+        "summary": "cancel",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/executions/{id}/export": {
+      "get": {
+        "operationId": "exportExecution",
+        "summary": "exportExecution",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/files": {
+      "get": {
+        "operationId": "files",
+        "summary": "files",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      },
+      "post": {
+        "operationId": "upload",
+        "summary": "upload",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/files/{id}": {
+      "get": {
+        "operationId": "file",
+        "summary": "file",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/connections": {
+      "get": {
+        "operationId": "connections",
+        "summary": "connections",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      },
+      "post": {
+        "operationId": "connection",
+        "summary": "connection",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "postgresql",
+                      "csv",
+                      "excel",
+                      "internal"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/connections/{id}/test": {
+      "post": {
+        "operationId": "testConnection",
+        "summary": "testConnection",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/data": {
+      "get": {
+        "operationId": "data",
+        "summary": "data",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/data/export": {
+      "get": {
+        "operationId": "exportData",
+        "summary": "exportData",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "operationId": "notifications",
+        "summary": "notifications",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/notifications/read": {
+      "post": {
+        "operationId": "readNotifications",
+        "summary": "readNotifications",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/audit": {
+      "get": {
+        "operationId": "audit",
+        "summary": "audit",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "get": {
+        "operationId": "users",
+        "summary": "users",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      },
+      "post": {
+        "operationId": "createUser",
+        "summary": "createUser",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 14
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "Administrador",
+                      "Editor",
+                      "Operador",
+                      "Consulta"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "password",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/users/{id}": {
+      "patch": {
+        "operationId": "role",
+        "summary": "role",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "Administrador",
+                      "Editor",
+                      "Operador",
+                      "Consulta"
+                    ]
+                  }
+                },
+                "required": [
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspace": {
+      "get": {
+        "operationId": "workspace",
+        "summary": "workspace",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "renameWorkspace",
+        "summary": "renameWorkspace",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mapping/validate": {
+      "post": {
+        "operationId": "validateMapping",
+        "summary": "validateMapping",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "config": {
+                    "type": "object",
+                    "properties": {
+                      "sourceId": {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "table": {
+                        "default": "clientes",
+                        "type": "string",
+                        "enum": [
+                          "clientes",
+                          "inventario"
+                        ]
+                      },
+                      "key": {
+                        "default": "nif",
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "mapping": {
+                        "default": {},
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "additionalProperties": {
+                          "type": "string",
+                          "maxLength": 80
+                        }
+                      },
+                      "required": {
+                        "default": [
+                          "nif",
+                          "nombre",
+                          "email"
+                        ],
+                        "maxItems": 30,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "maxLength": 80
+                        }
+                      },
+                      "field": {
+                        "default": "nif",
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "operator": {
+                        "default": "exists",
+                        "type": "string",
+                        "enum": [
+                          "exists",
+                          "equals",
+                          "contains",
+                          "gt"
+                        ]
+                      },
+                      "value": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "transforms": {
+                        "default": [],
+                        "maxItems": 30,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "maxLength": 80
+                            },
+                            "op": {
+                              "type": "string",
+                              "enum": [
+                                "trim",
+                                "lower",
+                                "upper",
+                                "number",
+                                "date",
+                                "default"
+                              ]
+                            },
+                            "value": {
+                              "type": "string",
+                              "maxLength": 200
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "op"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "delayMs": {
+                        "default": 100,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 5000
+                      },
+                      "retries": {
+                        "default": 0,
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3
+                      },
+                      "message": {
+                        "default": "Proceso finalizado",
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "incrementalField": {
+                        "type": "string",
+                        "maxLength": 80
+                      }
+                    },
+                    "required": [
+                      "table",
+                      "key",
+                      "mapping",
+                      "required",
+                      "field",
+                      "operator",
+                      "value",
+                      "transforms",
+                      "delayMs",
+                      "retries",
+                      "message"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "sourceId",
+                  "config"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "operationId": "spec",
+        "summary": "spec",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    },
+    "/api/workspaces": {
+      "post": {
+        "operationId": "createWorkspace",
+        "summary": "createWorkspace",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Origen exacto de la interfaz configurado en WEB_ORIGIN."
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Token devuelto por /api/auth/me."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "201": {
+            "description": "Recurso creado u operación procesada."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 14
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/demo-graph": {
+      "get": {
+        "operationId": "demo",
+        "summary": "demo",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación completada. Los POST devuelven 201 por defecto."
+          },
+          "400": {
+            "description": "Validación incorrecta."
+          },
+          "401": {
+            "description": "Sesión ausente o caducada."
+          },
+          "403": {
+            "description": "Permisos, origen o CSRF incorrectos."
+          },
+          "404": {
+            "description": "Recurso no disponible en el espacio de trabajo."
+          },
+          "409": {
+            "description": "Conflicto de edición o clave duplicada."
+          }
+        }
+      }
+    }
+  }
+}
