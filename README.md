@@ -1,4 +1,10 @@
-<p align="center"><img src="frontend/public/brand/logo-horizontal.svg" width="190" alt="Nexus"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/logo-horizontal-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="frontend/public/brand/logo-horizontal.svg">
+    <img src="frontend/public/brand/logo-horizontal.svg" width="190" alt="Nexus">
+  </picture>
+</p>
 
 # Nexus
 
